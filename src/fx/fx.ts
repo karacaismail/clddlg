@@ -12,8 +12,9 @@
  * Renkler formun kendi oyun paletinden gelir: nane, lila, şeftali ve tereyağı sarısı.
  */
 import { animate, cleanInlineStyles, createTimeline, cubicBezier, stagger } from 'animejs';
-import confetti from 'canvas-confetti';
+import { ICONS } from '../icons.ts';
 import { FX_EVENT, type FxEvent } from './events.ts';
+import { shower } from './shower.ts';
 import { fanfare, play, soundToggle } from './sound.ts';
 
 // Hareket tokenları CSS dosyasından okunur. Eğri ve süre tek yerden gelir.
@@ -29,7 +30,7 @@ const CSS = `
 body{padding-bottom:4.5rem}
 .screen,.badge-new{animation:none!important}
 .fx-layer{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
-.fx-layer canvas{position:absolute;inset:0;width:100%;height:100%}
+.fx-under{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 .fx-float{position:absolute;left:0;top:0;padding:.25rem .75rem;border-radius:var(--radius-pill);background:var(--color-fx-1);
  color:var(--color-fx-ink);font-weight:600;font-size:var(--text-md);white-space:nowrap;box-shadow:var(--shadow-raised)}
 .fx-banner{position:absolute;left:0;right:0;top:36%;display:grid;justify-items:center;gap:.25rem;padding:1rem;
@@ -66,18 +67,15 @@ document.head.append(style);
 const layer = document.createElement('div');
 layer.className = 'fx-layer';
 layer.setAttribute('aria-hidden', 'true');
-const canvas = document.createElement('canvas');
-layer.append(canvas);
 document.body.append(layer, soundToggle());
-// Kendi tuvalimizi kullanırız. Böylece konfeti ayrı bir işçi dosyası açmaz.
-const boom = confetti.create(canvas, { resize: true, useWorker: false });
+// Konfeti kartın arkasındaki tuvale düşer. Kenarlardan içeri gelir.
+const sky = shower(colors, ICONS['heart-fill'], ICONS['star-fill']);
 
 type Point = { x: number; y: number };
 const center = (sel: string): Point | null => {
   const r = document.querySelector(sel)?.getBoundingClientRect();
   return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null;
 };
-const origin = (p: Point) => ({ x: p.x / innerWidth, y: p.y / innerHeight });
 
 /** Animasyon biter, satır içi stiller temizlenir. Düğmelerin kendi stili bozulmaz. */
 function tween(sel: string, params: Parameters<typeof animate>[1]) {
@@ -119,7 +117,7 @@ function deal(from: 'left' | 'below'): void {
 function reward(e: FxEvent): void {
   const from = center('.options') ?? { x: innerWidth / 2, y: innerHeight / 2 };
   const to = center('.stars') ?? { x: from.x, y: 0 };
-  boom({ particleCount: 18, spread: 70, startVelocity: 30, scalar: 0.8, shapes: ['star'], colors, origin: origin(from), ticks: 90 });
+  sky.edges(1);
   const tier = e.streak >= 10 ? 3 : e.streak >= 5 ? 2 : 1;
   const xp = overlay('fx-float', `+${10 * tier} XP${tier > 1 ? ` ×${tier}` : ''}`);
   animate(xp, { x: [from.x - 50, to.x - 50], y: [from.y, to.y], scale: [0.6, 1.25, 1], opacity: [0, 1, 0], duration: ms(5), ease, onComplete: () => xp.remove() });
@@ -136,7 +134,7 @@ function combo(n: number): void {
     .add(c, { scale: [0.2, 1.3], rotate: [-20, 6], opacity: [0, 1], duration: ms(2), ease })
     .add(c, { scale: 1, rotate: 0, duration: ms(1.2), ease })
     .add(c, { y: -24, opacity: 0, duration: ms(2), ease }, `+=${ms(4)}`);
-  boom({ particleCount: 30, angle: 220, spread: 50, origin: origin({ x: innerWidth - 60, y: 90 }), colors, scalar: 0.7 });
+  sky.edges(1.5);
   play('combo');
 }
 
@@ -147,12 +145,8 @@ function levelUp(e: FxEvent): void {
     .add(letters(o), { y: [-60, 0], rotate: [-25, 0], opacity: [0, 1], scale: [2, 1], delay: stagger(ms(0.15)), duration: ms(2.4), ease })
     .add(o.querySelector('span') ?? o, { scale: [0, 1.2, 1], opacity: [0, 1], duration: ms(2), ease }, '-=100')
     .add(o, { opacity: 0, scale: 1.1, duration: ms(2), ease }, `+=${ms(5)}`);
-  const sides = () => {
-    boom({ particleCount: 60, angle: 60, spread: 60, origin: { x: 0, y: 0.7 }, colors });
-    boom({ particleCount: 60, angle: 120, spread: 60, origin: { x: 1, y: 0.7 }, colors });
-  };
-  sides();
-  setTimeout(sides, ms(2.5));
+  sky.edges(3);
+  setTimeout(() => sky.edges(2), ms(2.5));
   tween('.form', { x: [0, -10, 9, -7, 5, -3, 0], duration: ms(3) });
   play('level');
 }
@@ -163,18 +157,13 @@ function banner(title: string, sub: string): void {
     .add(o, { x: ['-110%', '0%'], skewX: [-14, 0], opacity: [0, 1], duration: ms(2.2), ease })
     .add(o.children[0] ?? o, { scale: [0.6, 1.15, 1], duration: ms(1.8), ease }, '-=120')
     .add(o, { x: '110%', skewX: 14, opacity: 0, duration: ms(2.2), ease }, `+=${ms(4.5)}`);
-  boom({ particleCount: 40, spread: 100, startVelocity: 28, origin: { x: 0.5, y: 0.4 }, colors, shapes: ['star', 'circle'], scalar: 0.9 });
+  sky.rain(2);
   play('world');
 }
 
 /** Bitiş: kupa düşer, sayılar sayar, rozetler döner, havai fişekler patlar. */
 function finale(): void {
-  const end = performance.now() + 3200;
-  const fireworks = () => {
-    boom({ particleCount: 70, spread: 360, startVelocity: 30, ticks: 80, colors, origin: { x: Math.random() * 0.8 + 0.1, y: Math.random() * 0.4 + 0.1 } });
-    if (performance.now() < end) setTimeout(fireworks, 380);
-  };
-  fireworks();
+  sky.fireworks(3200);
   createTimeline()
     .add('.finish-trophy', { y: [-160, 0], rotate: [-40, 0], scale: [0.3, 1.25, 1], duration: ms(5), ease })
     .add('.finish-title', { scale: [0.5, 1.1, 1], opacity: [0, 1], duration: ms(2.4), ease }, '-=200')

@@ -1,13 +1,15 @@
 /**
- * Arka plan: yavaşça yükselen yıldızlar ve kalpler.
- * Renkler formun kendi oyun paletinden gelir.
+ * Arka plan: yavaşça yükselen kalp ve yıldız çeşitleri. Parçalar irili ufaklıdır.
  * Bu dosya en ağır parçadır. Yalnız en az 4 çekirdekli cihazda iner.
+ * Renkler formun kendi palet tokenlarından gelir.
  */
 import { tsParticles } from "@tsparticles/engine";
 import { loadSlim } from "@tsparticles/slim";
 
+const PALETTE = ["--color-fx-1", "--color-fx-2", "--color-fx-3", "--color-fx-4"];
+const EMOJI = ["💖", "💕", "💗", "💘", "💞", "🌟", "⭐", "✨", "💫"];
+
 const css = getComputedStyle(document.documentElement);
-const color = (name: string) => css.getPropertyValue(name).trim();
 
 await loadSlim(tsParticles);
 await tsParticles.load({
@@ -21,25 +23,30 @@ await tsParticles.load({
     pauseOnOutsideViewport: true,
     detectRetina: true,
     particles: {
-      number: { value: 34, density: { enable: true } },
+      number: { value: 80, density: { enable: true } },
       paint: {
         fill: {
           enable: true,
-          color: {
-            value: ["--color-fx-1", "--color-fx-2", "--color-fx-3", "--color-fx-4"].map(color),
-          },
+          color: { value: PALETTE.map((name) => css.getPropertyValue(name).trim()) },
         },
       },
-      shape: { type: ["star", "circle"] },
+      shape: {
+        type: ["star", "emoji", "emoji"],
+        options: { emoji: { value: EMOJI }, star: { sides: 5 } },
+      },
       opacity: {
-        value: { min: 0.12, max: 0.55 },
+        value: { min: 0.15, max: 0.6 },
         animation: { enable: true, speed: 0.5, sync: false },
       },
-      size: { value: { min: 1, max: 4 } },
+      size: { value: { min: 3, max: 14 } },
+      rotate: {
+        value: { min: 0, max: 360 },
+        animation: { enable: true, speed: 2, sync: false },
+      },
       move: {
         enable: true,
         direction: "top",
-        speed: { min: 0.15, max: 0.7 },
+        speed: { min: 0.2, max: 1 },
         outModes: "out",
       },
     },
