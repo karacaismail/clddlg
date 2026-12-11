@@ -17,17 +17,24 @@
   --hit-min: 3rem;
   --radius: 0.75rem;
 
-  --color-page: #f6f1ee;
-  --color-ink: #231a20;
-  --color-ink-soft: #5b4c55;
-  --color-surface: #ebe2de;
-  --color-surface-hover: #e0d4cf;
-  --color-surface-active: #d3c4be;
-  --color-accent: #5c1f3f;
-  --color-accent-hover: #4a1832;
-  --color-accent-active: #3a1227;
-  --color-on-accent: #fff8f5;
-  --color-track: #ddd0ca;
+  /* Tema: pastel pembe, lila ve krem. Yüzeyler düzdür ve hafif gölge taşır. */
+  --color-page: #fff1f7;
+  --color-glow-a: #ffd9ea;
+  --color-glow-b: #e8defc;
+  --color-ink: #2b1830;
+  --color-ink-soft: #694f66;
+  --color-surface: #ffffff;
+  --color-surface-hover: #ffe6f1;
+  --color-surface-active: #ffd3e6;
+  --color-soft: #f1e8fd;
+  --color-accent: #ad2468;
+  --color-accent-hover: #951c58;
+  --color-accent-active: #7c1548;
+  --color-on-accent: #ffffff;
+  --color-track: #f6cfe1;
+  --shadow-rest: 0 1px 0 rgb(173 36 104 / 0.1), 0 0.25rem 0.75rem rgb(120 60 140 / 0.1);
+  --shadow-raised: 0 1px 0 rgb(173 36 104 / 0.14), 0 0.5rem 1.25rem rgb(120 60 140 / 0.16);
+  --radius-pill: 999px;
 
   --motion-duration: 200ms;
   --motion-ease: cubic-bezier(0.65, 0, 0.35, 1);
@@ -35,17 +42,22 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-page: #18121a;
-    --color-ink: #f3e9ee;
-    --color-ink-soft: #bfaeb8;
-    --color-surface: #261d29;
-    --color-surface-hover: #322636;
-    --color-surface-active: #3e3043;
-    --color-accent: #e9a9c4;
-    --color-accent-hover: #f2bdd3;
-    --color-accent-active: #f8d0e0;
-    --color-on-accent: #2a0f1d;
-    --color-track: #3a2d3e;
+    --color-page: #1c1323;
+    --color-glow-a: #3a1a33;
+    --color-glow-b: #2a2046;
+    --color-ink: #f8ecf4;
+    --color-ink-soft: #c9b3c6;
+    --color-surface: #2b1e35;
+    --color-surface-hover: #382744;
+    --color-surface-active: #453053;
+    --color-soft: #33264a;
+    --color-accent: #ff9fca;
+    --color-accent-hover: #ffb5d6;
+    --color-accent-active: #ffcbe2;
+    --color-on-accent: #3a0f25;
+    --color-track: #47304f;
+    --shadow-rest: 0 1px 0 rgb(0 0 0 / 0.3), 0 0.25rem 0.75rem rgb(0 0 0 / 0.25);
+    --shadow-raised: 0 1px 0 rgb(0 0 0 / 0.35), 0 0.5rem 1.25rem rgb(0 0 0 / 0.35);
   }
 }
 
@@ -57,7 +69,12 @@
 
 body {
   margin: 0;
-  background: var(--color-page);
+  min-block-size: 100dvh;
+  background:
+    radial-gradient(60rem 30rem at 0% 0%, var(--color-glow-a), transparent 60%),
+    radial-gradient(50rem 30rem at 100% 20%, var(--color-glow-b), transparent 60%),
+    var(--color-page);
+  background-attachment: fixed;
   color: var(--color-ink);
   font-family: var(--font-body);
   font-size: var(--text-md);
@@ -116,13 +133,16 @@ p {
 }
 
 .bar {
-  block-size: 0.25rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  block-size: 0.5rem;
   margin-block-end: var(--space-4);
   background: var(--color-track);
 }
 
 .bar-fill {
   block-size: 100%;
+  border-radius: var(--radius-pill);
   background: var(--color-accent);
   transition: inline-size var(--motion-duration) var(--motion-ease);
 }
@@ -153,8 +173,11 @@ p {
   background: var(--color-surface);
   cursor: pointer;
   outline: none;
+  box-shadow: var(--shadow-rest);
   transition:
     background-color var(--motion-duration) var(--motion-ease),
+    box-shadow var(--motion-duration) var(--motion-ease),
+    transform var(--motion-duration) var(--motion-ease),
     padding var(--motion-duration) var(--motion-ease);
 }
 
@@ -173,9 +196,20 @@ p {
   background: var(--color-surface-hover);
 }
 
+.opt:hover,
+.btn:hover {
+  box-shadow: var(--shadow-raised);
+}
+
 .opt:active,
 .btn:active {
   background: var(--color-surface-active);
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
+.btn {
+  border-radius: var(--radius-pill);
 }
 
 .btn-primary {
@@ -282,10 +316,11 @@ h3 {
 }
 
 .stars {
+  display: flex;
+  gap: 0.125rem;
   color: var(--color-accent);
-  font-size: var(--text-md);
-  letter-spacing: 0.15em;
-  line-height: 1.2;
+  font-size: 1.25rem;
+  line-height: 1;
 }
 
 .stars-empty {
@@ -303,7 +338,7 @@ h3 {
 .badge {
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius);
-  background: var(--color-surface);
+  background: var(--color-soft);
   font-size: var(--text-sm);
 }
 
@@ -319,6 +354,71 @@ h3 {
     opacity: 0;
     transform: scale(0.9);
   }
+}
+
+/* İkonlar. İkon yazının boyunu ve rengini alır. */
+.icon {
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  flex: none;
+  vertical-align: -0.25em;
+}
+
+.icon-accent {
+  color: var(--color-accent);
+}
+
+.hero {
+  display: grid;
+  place-items: center;
+  inline-size: 4.5rem;
+  block-size: 4.5rem;
+  margin-block-end: var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-accent);
+  box-shadow: var(--shadow-raised);
+}
+
+.icon-hero {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+}
+
+.chip {
+  display: inline-block;
+  margin-block-start: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  background: var(--color-soft);
+  font-size: var(--text-sm);
+}
+
+.reward {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-rest);
+}
+
+.reward p + p {
+  margin-block-start: var(--space-1);
+}
+
+.cand {
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-rest);
+}
+
+.cand .opt {
+  background: var(--color-soft);
+  box-shadow: none;
+}
+
+.cand .opt[aria-pressed='true'] {
+  background: var(--color-accent);
 }
 
 /*
@@ -367,5 +467,10 @@ h3 {
   .btn,
   .bar-fill {
     transition: none;
+  }
+
+  .opt:active,
+  .btn:active {
+    transform: none;
   }
 }

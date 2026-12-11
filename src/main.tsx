@@ -5,6 +5,11 @@ import '@fontsource/outfit/600.css';
 import './detect-form.css';
 import { DetectForm } from './DetectForm.tsx';
 
+// Hizmet işçisi formu bu cihaza kaydeder. Böylece form internet olmadan da açılır.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => void navigator.serviceWorker.register('./sw.js'));
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <DetectForm />

@@ -1,6 +1,57 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BUFFER_TEXT, ROLE_TEXT, VEC_TEXT, step, type Candidate, type Layer, type Result, type Role, type Vec } from '../detect.ts';
+import { BUFFER_TEXT, ROLE_TEXT, VEC_TEXT, step, type BufferRole, type Candidate, type Layer, type Result, type Role, type Vec } from '../detect.ts';
+import { ICONS, type IconName } from './icons.ts';
 import { ROW, rewards } from './rewards.ts';
+
+/** Süs ikonu. Ekran okuyucu ikonu okumaz. */
+function Icon(props: { name: IconName; className?: string }) {
+  return (
+    <svg className={props.className ?? 'icon'} viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false">
+      <path d={ICONS[props.name]} />
+    </svg>
+  );
+}
+
+const ROLE_ICON: Readonly<Record<Role, IconName>> = {
+  Top: 'hand-pointing',
+  Dominant: 'crown',
+  Sadist: 'lightning',
+  'Brat Tamer': 'lasso',
+  'Daddy Dom': 'shield-star',
+  Bottom: 'hand-palm',
+  Submissive: 'hands-praying',
+  Obedient: 'seal-check',
+  Slave: 'lock-key',
+  Brat: 'smiley-wink',
+  'little girl': 'balloon',
+  'Rope Bunny': 'rabbit',
+  Degradee: 'megaphone',
+};
+
+const BUFFER_ICON: Readonly<Record<BufferRole, IconName>> = {
+  Switch: 'arrows-left-right',
+  Masochist: 'fire',
+  Rigger: 'link',
+  Degrader: 'megaphone',
+  'Master / Owner': 'key',
+  Caregiver: 'hand-heart',
+};
+
+/** Form bu cihaza kaydedildi mi? Kayıt bitince form internetsiz de açılır. */
+function useOfflineReady(): boolean {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+    let alive = true;
+    void navigator.serviceWorker.ready.then(() => {
+      if (alive) setReady(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return ready;
+}
 
 /**
  * Klavye odağı göstergesi kapalı başlar. Göstergeyi yalnız Tab tuşu açar.
@@ -41,6 +92,7 @@ export function DetectForm() {
   useKeyboardMode();
   const [state, setState] = useState<State>(EMPTY);
   const current = useMemo(() => step(state.answers, state.seed, { full: state.full }), [state.answers, state.seed, state.full]);
+  const offlineReady = useOfflineReady();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const reward = rewards(state.history.length, state.started && current.type === 'result');
   const screenKey = !state.started ? 'start' : current.type === 'question' ? current.question.id : 'result';
@@ -71,6 +123,9 @@ export function DetectForm() {
       <div className="screen" key={screenKey}>
         {!state.started ? (
           <>
+            <div className="hero">
+              <Icon name="heart-fill" className="icon icon-hero" />
+            </div>
             <h1 className="title" ref={titleRef} tabIndex={-1}>
               Rol formu
             </h1>
@@ -83,6 +138,11 @@ export function DetectForm() {
             <p>Formu çalışan doldurur. Sonucu yönetici inceler.</p>
             <p>Her cevap size bir yıldız kazandırır. Yıldız, verdiğiniz cevaba bağlı değildir.</p>
             <p>Cevaplarınız bu cihazda kalır. Form cevapları hiçbir yere göndermez.</p>
+            {offlineReady && (
+              <p className="chip">
+                <Icon name="cloud-check" /> Form bu cihaza kaydedildi. Form internet olmadan da açılır.
+              </p>
+            )}
             <div className="actions">
               <button type="button" className="btn btn-primary" onClick={() => setState({ ...EMPTY, started: true, seed: Math.floor(Math.random() * 2 ** 31) + 1 })}>
                 Kısa forma başla
@@ -112,15 +172,21 @@ export function DetectForm() {
             </div>
             <div className="reward">
               <p className="stars" aria-hidden="true">
-                {'★'.repeat(reward.rowFilled)}
-                <span className="stars-empty">{'★'.repeat(ROW - reward.rowFilled)}</span>
+                {Array.from({ length: ROW }, (_, i) => (
+                  <Icon key={i} name={i < reward.rowFilled ? 'star-fill' : 'star'} className={i < reward.rowFilled ? 'icon' : 'icon stars-empty'} />
+                ))}
               </p>
               <p className="meta">
-                {reward.stars} yıldızınız var.{reward.praise ? ` ${reward.praise}` : ''}
+                Seviye {reward.level.n}: {reward.level.name}. {reward.stars} yıldızınız var.{reward.praise ? ` ${reward.praise}` : ''}
               </p>
+              {reward.next && (
+                <p className="meta">
+                  “{reward.next.name}” rozetine {reward.next.remaining} soru kaldı.
+                </p>
+              )}
               {reward.newBadge && (
                 <p className="badge badge-new" key={reward.newBadge.name}>
-                  Yeni rozet: {reward.newBadge.name}
+                  <Icon name={reward.newBadge.icon} /> Yeni rozet: {reward.newBadge.name}
                 </p>
               )}
             </div>
@@ -182,7 +248,9 @@ function CandidateCard(props: { c: Candidate; verdict: Verdict | undefined; onVe
   const panelId = `ev-${c.role.replace(/\s+/g, '-')}`;
   return (
     <article className="cand">
-      <h3>{c.role}</h3>
+      <h3>
+        <Icon name={ROLE_ICON[c.role]} /> {c.role}
+      </h3>
       <p>{ROLE_TEXT[c.role]}</p>
       {c.plane === 'fantasy' && <p className="note">Bunu yalnız hayal ettiğinizi söylediniz.</p>}
       {c.plane === 'real' && <p className="note">Bunu gerçek hayatta da istediğinizi söylediniz.</p>}
@@ -232,6 +300,9 @@ function ResultView(props: {
   };
   return (
     <>
+      <div className="hero">
+        <Icon name={result.primary ? ROLE_ICON[result.primary] : 'sparkle'} className="icon icon-hero" />
+      </div>
       <p className="meta">Sonucunuz</p>
       <h1 className="title title-role" ref={props.titleRef} tabIndex={-1}>
         {result.primary ?? 'Belirgin bir rol çıkmadı'}
@@ -256,12 +327,12 @@ function ResultView(props: {
       <section className="block">
         <h2>Ödül kartınız</h2>
         <p>
-          <span className="stars" aria-hidden="true">★</span> {props.reward.stars} yıldız kazandınız.
+          <Icon name="star-fill" className="icon icon-accent" /> Seviye {props.reward.level.n}: {props.reward.level.name}. {props.reward.stars} yıldız kazandınız.
         </p>
         <ul className="badges">
           {props.reward.badges.map((b) => (
             <li className="badge" key={b.name}>
-              <strong>{b.name}.</strong> {b.text}
+              <Icon name={b.icon} className="icon icon-accent" /> <strong>{b.name}.</strong> {b.text}
             </li>
           ))}
         </ul>
@@ -295,7 +366,7 @@ function ResultView(props: {
           <ul className="list">
             {result.buffers.map((b) => (
               <li key={b.role}>
-                <strong>{b.role}.</strong> {BUFFER_TEXT[b.role]}
+                <Icon name={BUFFER_ICON[b.role]} /> <strong>{b.role}.</strong> {BUFFER_TEXT[b.role]}
               </li>
             ))}
           </ul>
@@ -327,7 +398,7 @@ function ResultView(props: {
           Son soruya dön
         </button>
         <button type="button" className="btn btn-primary" onClick={props.onRestart}>
-          Formu baştan başlat
+          <Icon name="arrow-counter-clockwise" /> Formu baştan başlat
         </button>
       </div>
     </>

@@ -40,3 +40,17 @@ Cümleler özgün taslaktır. Form gerçek kişilerle sınanmadı. Sonuç bir ta
 ## Lisans
 
 Bu depo MIT lisansı ile yayımlanır. Lisans metni `LICENSE` dosyasındadır.
+
+## İnternetsiz kullanım
+
+Form ilk açılışta kendini cihaza kaydeder. Sonra form internet olmadan da açılır.
+
+1. Formu bir kez internet varken açın.
+2. Sayfa “Form bu cihaza kaydedildi.” yazısını gösterene kadar bekleyin.
+3. Sonra formu internetsiz açabilirsiniz.
+
+Cevaplar cihaza kaydedilmez. Sayfayı yenileyince form baştan başlar.
+
+## İkonlar
+
+İkonlar Phosphor Icons setindendir. Set MIT lisansı ile yayımlanır.

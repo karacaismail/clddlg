@@ -129,7 +129,9 @@ const ACT = { give: 0, rec: 1, both: 2 } as const;
   check('18. ödül kuralı', r0.stars === 0 && r0.praise === null && r0.badges.length === 0
     && r1.newBadge?.name === 'İlk yıldız' && r10.rowFilled === 10 && r10.newBadge?.name === 'Uslu başlangıç'
     && r11.rowFilled === 1 && r11.newBadge === null && r11.badges.length === 2
-    && end.badges.at(-1)?.name === 'Bitiş kurdelesi');
+    && end.badges.at(-1)?.name === 'Bitiş kurdelesi'
+    && r0.level.n === 1 && r10.level.n === 2 && r10.level.name === 'Uslu' && rewards(500).level.n === 6
+    && r11.next?.name === 'Söz dinleyen' && r11.next.remaining === 9 && rewards(45).next === null);
 }
 
 // --- Simülasyon: kısa yol ile tam form aynı sonucu vermeli ---
