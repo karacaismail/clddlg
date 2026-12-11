@@ -273,6 +273,54 @@ h3 {
   font-weight: 400;
 }
 
+.reward {
+  margin-block-end: var(--space-3);
+}
+
+.reward p {
+  margin: 0;
+}
+
+.stars {
+  color: var(--color-accent);
+  font-size: var(--text-md);
+  letter-spacing: 0.15em;
+  line-height: 1.2;
+}
+
+.stars-empty {
+  color: var(--color-track);
+}
+
+.badges {
+  margin: var(--space-2) 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.badge {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+}
+
+.reward .badge-new {
+  display: inline-block;
+  margin-block-start: var(--space-1);
+  font-weight: 600;
+  animation: badge-in calc(var(--motion-duration) * 2) var(--motion-ease) both;
+}
+
+@keyframes badge-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
 /*
  * Klavye odağı. Gösterge öğeyi çevrelemez.
  * Gösterge metnin solunda duran düz bir çubuktur. Çubuk kenara değmez.
@@ -310,7 +358,8 @@ h3 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .screen {
+  .screen,
+  .reward .badge-new {
     animation: none;
   }
 

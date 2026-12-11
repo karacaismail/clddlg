@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BUFFER_TEXT, ROLE_TEXT, VEC_TEXT, step, type Candidate, type Layer, type Result, type Role, type Vec } from '../detect.ts';
+import { ROW, rewards } from './rewards.ts';
 
 /**
  * Klavye odağı göstergesi kapalı başlar. Göstergeyi yalnız Tab tuşu açar.
@@ -41,6 +42,7 @@ export function DetectForm() {
   const [state, setState] = useState<State>(EMPTY);
   const current = useMemo(() => step(state.answers, state.seed, { full: state.full }), [state.answers, state.seed, state.full]);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const reward = rewards(state.history.length, state.started && current.type === 'result');
   const screenKey = !state.started ? 'start' : current.type === 'question' ? current.question.id : 'result';
 
   // Ekran değişince odak başlığa gider. Ekran okuyucu yeni başlığı okur.
@@ -79,6 +81,7 @@ export function DetectForm() {
             <p>Bu form bir rol oyunudur. Sorular iş diliyle yazılmıştır.</p>
             <p>Form, yakın ilişkide hangi rolü tercih ettiğinizi ölçer. Form iş performansını ölçmez.</p>
             <p>Formu çalışan doldurur. Sonucu yönetici inceler.</p>
+            <p>Her cevap size bir yıldız kazandırır. Yıldız, verdiğiniz cevaba bağlı değildir.</p>
             <p>Cevaplarınız bu cihazda kalır. Form cevapları hiçbir yere göndermez.</p>
             <div className="actions">
               <button type="button" className="btn btn-primary" onClick={() => setState({ ...EMPTY, started: true, seed: Math.floor(Math.random() * 2 ** 31) + 1 })}>
@@ -107,6 +110,20 @@ export function DetectForm() {
                 style={{ inlineSize: `${(current.answeredCount / (current.answeredCount + current.remainingMax)) * 100}%` }}
               />
             </div>
+            <div className="reward">
+              <p className="stars" aria-hidden="true">
+                {'★'.repeat(reward.rowFilled)}
+                <span className="stars-empty">{'★'.repeat(ROW - reward.rowFilled)}</span>
+              </p>
+              <p className="meta">
+                {reward.stars} yıldızınız var.{reward.praise ? ` ${reward.praise}` : ''}
+              </p>
+              {reward.newBadge && (
+                <p className="badge badge-new" key={reward.newBadge.name}>
+                  Yeni rozet: {reward.newBadge.name}
+                </p>
+              )}
+            </div>
             <h1 className="title" id="q-title" ref={titleRef} tabIndex={-1}>
               {current.question.text}
             </h1>
@@ -133,7 +150,7 @@ export function DetectForm() {
             </div>
           </>
         ) : (
-          <ResultView result={current.result} titleRef={titleRef} onBack={back} onRestart={() => setState(EMPTY)} />
+          <ResultView result={current.result} reward={reward} titleRef={titleRef} onBack={back} onRestart={() => setState(EMPTY)} />
         )}
       </div>
     </main>
@@ -198,6 +215,7 @@ function CandidateCard(props: { c: Candidate; verdict: Verdict | undefined; onVe
 
 function ResultView(props: {
   result: Result;
+  reward: ReturnType<typeof rewards>;
   titleRef: React.RefObject<HTMLHeadingElement | null>;
   onBack: () => void;
   onRestart: () => void;
@@ -234,6 +252,21 @@ function ResultView(props: {
           <p className="meta">Bu cevap rolünüzü değiştirmez. Cevap, rolü neden istediğinizi gösterir.</p>
         </section>
       )}
+
+      <section className="block">
+        <h2>Ödül kartınız</h2>
+        <p>
+          <span className="stars" aria-hidden="true">★</span> {props.reward.stars} yıldız kazandınız.
+        </p>
+        <ul className="badges">
+          {props.reward.badges.map((b) => (
+            <li className="badge" key={b.name}>
+              <strong>{b.name}.</strong> {b.text}
+            </li>
+          ))}
+        </ul>
+        <p className="meta">Yıldız ve rozet yalnız cevap sayısına bağlıdır. Ödül rolünüzü değiştirmez.</p>
+      </section>
 
       {!result.reliable && (
         <section className="block">

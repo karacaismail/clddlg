@@ -2,6 +2,7 @@
  * detect.check.ts
  * Kabul testleri ve simülasyon. Çalıştırma komutu: node detect.check.ts
  */
+import { rewards } from './src/rewards.ts';
 import { DetectEngine, ITEM_IDS, step, type Answers, type Result, type Role } from './detect.ts';
 
 let failed = 0;
@@ -120,6 +121,15 @@ const ACT = { give: 0, rec: 1, both: 2 } as const;
   const given = { 'gate:auth': AUTH.boss, 'gate:act': ACT.rec, ...yes('recAuth', 'instruction') };
   const short = run(given), long = run(given, 0, 1, true);
   check('17. tam mod 53 cümleyi sorar', long.answeredCount >= 2 + ITEM_IDS.all.length && names(short) === names(long) && short.primary === long.primary, `${long.answeredCount} ${names(long)}`);
+}
+
+// 18. Ödül yalnız cevap sayısına bakar. Ödül rolü değiştirmez.
+{
+  const r0 = rewards(0), r1 = rewards(1), r10 = rewards(10), r11 = rewards(11), end = rewards(12, true);
+  check('18. ödül kuralı', r0.stars === 0 && r0.praise === null && r0.badges.length === 0
+    && r1.newBadge?.name === 'İlk yıldız' && r10.rowFilled === 10 && r10.newBadge?.name === 'Uslu başlangıç'
+    && r11.rowFilled === 1 && r11.newBadge === null && r11.badges.length === 2
+    && end.badges.at(-1)?.name === 'Bitiş kurdelesi');
 }
 
 // --- Simülasyon: kısa yol ile tam form aynı sonucu vermeli ---
