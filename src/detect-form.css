@@ -515,6 +515,46 @@ h3 {
   font-size: var(--text-sm);
 }
 
+/*
+ * Sabit soru ekranı: düğmeler her soruda aynı yerde durur.
+ * Soru metni ve ödül kutusu satır sayısı değişse de aynı yükseklikte kalır.
+ * Önce 320 px için kurulur. Geniş ekranda alanlar kısalır.
+ */
+.q-text {
+  min-block-size: 9.5rem;
+}
+.reward {
+  display: grid;
+}
+.reward .reward-level,
+.reward .reward-next {
+  min-block-size: calc(2 * var(--leading) * 1em);
+}
+/* Yeni rozet, sıradaki rozet satırının üstüne biner. Kutu büyümez. */
+.reward .badge-new {
+  grid-row: 3;
+  grid-column: 1;
+  align-self: start;
+  justify-self: start;
+  margin: var(--space-1) 0 0;
+  background: var(--color-surface-active);
+}
+.reward .reward-next {
+  grid-row: 3;
+  grid-column: 1;
+}
+@media (min-width: 30rem) {
+  .q-text {
+    min-block-size: 7.75rem;
+  }
+}
+@media (min-width: 48rem) {
+  .reward .reward-level,
+  .reward .reward-next {
+    min-block-size: calc(var(--leading) * 1em);
+  }
+}
+
 @media (forced-colors: active) {
   :root[data-kbd='on'] :focus-visible {
     outline: 2px solid CanvasText;

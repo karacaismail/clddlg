@@ -185,24 +185,24 @@ export function DetectForm() {
                   <Icon key={i} name={i < reward.rowFilled ? 'star-fill' : 'star'} className={i < reward.rowFilled ? 'icon' : 'icon stars-empty'} />
                 ))}
               </p>
-              <p className="meta">
+              <p className="meta reward-level">
                 Seviye {reward.level.n}: {reward.level.name}. {reward.stars} yıldızınız var.{reward.praise ? ` ${reward.praise}` : ''}
               </p>
-              {reward.next && (
-                <p className="meta">
-                  “{reward.next.name}” rozetine {reward.next.remaining} soru kaldı.
-                </p>
-              )}
+              <p className="meta reward-next">
+                {reward.next ? `“${reward.next.name}” rozetine ${reward.next.remaining} soru kaldı.` : 'Bütün rozetleri kazandınız.'}
+              </p>
               {reward.newBadge && (
                 <p className="badge badge-new" key={reward.newBadge.name}>
                   <Icon name={reward.newBadge.icon} /> Yeni rozet: {reward.newBadge.name}
                 </p>
               )}
             </div>
-            <h1 className="title" id="q-title" ref={titleRef} tabIndex={-1}>
-              {current.question.text}
-            </h1>
-            <p className="hint">{current.question.hint}</p>
+            <div className="q-text">
+              <h1 className="title" id="q-title" ref={titleRef} tabIndex={-1}>
+                {current.question.text}
+              </h1>
+              <p className="hint">{current.question.hint}</p>
+            </div>
             <div className={current.question.kind === 'scale' ? 'options options-pair' : 'options'} role="group" aria-labelledby="q-title">
               {(current.question.kind === 'choice' && !current.question.id.startsWith('gate:') && (state.seed + current.question.id.length) % 2 === 1
                 ? [...current.question.options].reverse()

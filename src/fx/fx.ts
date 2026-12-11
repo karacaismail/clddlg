@@ -105,12 +105,13 @@ function letters(e: HTMLElement): HTMLElement[] {
   return chars;
 }
 
-/** Yeni soru kartı gibi gelir. Önce kart, sonra yazı, sonra düğmeler. */
+/**
+ * Yeni soru gelir. Yalnız soru yazısı kayar.
+ * Düğmeler ve kart yerinde durur. Böylece fare ve parmak düğmeyi kaybetmez.
+ */
 function deal(from: 'left' | 'below'): void {
   const left = from === 'left';
-  tween('.screen', { x: [left ? -innerWidth * 0.5 : 0, 0], y: [left ? 0 : 36, 0], rotate: [left ? -8 : -3, 0], scale: [0.9, 1], opacity: [0, 1], duration: ms(2.4) });
-  tween('.screen .title, .screen .hint', { x: [-14, 0], opacity: [0, 1], delay: stagger(ms(0.4), { start: ms(0.8) }), duration: ms(2) });
-  tween('.screen .opt', { y: [18, 0], scale: [0.92, 1], opacity: [0, 1], delay: stagger(ms(0.3), { start: ms(1.1) }), duration: ms(2) });
+  tween('.q-text > *', { x: [left ? -40 : 24, 0], opacity: [0, 1], delay: stagger(ms(0.4)), duration: ms(2) });
 }
 
 /** Düğmelerden yıldız satırına uçan yıldızlar ve yükselen puan yazısı. */
@@ -147,7 +148,8 @@ function levelUp(e: FxEvent): void {
     .add(o, { opacity: 0, scale: 1.1, duration: ms(2), ease }, `+=${ms(5)}`);
   sky.edges(3);
   setTimeout(() => sky.edges(2), ms(2.5));
-  tween('.form', { x: [0, -10, 9, -7, 5, -3, 0], duration: ms(3) });
+  // Yalnız ödül kutusu sarsılır. Düğmeler yerinde kalır.
+  tween('.reward', { x: [0, -10, 9, -7, 5, -3, 0], duration: ms(3) });
   play('level');
 }
 
