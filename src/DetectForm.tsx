@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BUFFER_TEXT, ROLE_TEXT, VEC_TEXT, step, type BufferRole, type Candidate, type Layer, type Result, type Role, type Vec } from '../detect.ts';
 import { ICONS, type IconName } from './icons.ts';
+import { useFxEvents } from './fx/events.ts';
 import { ROW, rewards } from './rewards.ts';
 
 /** Süs ikonu. Ekran okuyucu ikonu okumaz. */
@@ -96,6 +97,14 @@ export function DetectForm() {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const reward = rewards(state.history.length, state.started && current.type === 'result');
   const screenKey = !state.started ? 'start' : current.type === 'question' ? current.question.id : 'result';
+  useFxEvents({
+    started: state.started,
+    count: state.history.length,
+    level: reward.level.n,
+    levelName: reward.level.name,
+    questionId: state.started && current.type === 'question' ? current.question.id : null,
+    finished: state.started && current.type === 'result',
+  });
 
   // Ekran değişince odak başlığa gider. Ekran okuyucu yeni başlığı okur.
   const firstRender = useRef(true);
@@ -300,6 +309,31 @@ function ResultView(props: {
   };
   return (
     <>
+      <section className="block finish" aria-labelledby="finish-title">
+        <span className="finish-trophy" aria-hidden="true">
+          <Icon name="crown" />
+        </span>
+        <h2 className="finish-title" id="finish-title">
+          Görevler bitti!
+        </h2>
+        <p className="meta">
+          Seviye {props.reward.level.n}: {props.reward.level.name}
+        </p>
+        <ul className="finish-stats">
+          {[
+            [props.reward.level.n, 'seviye'],
+            [props.reward.stars, 'yıldız'],
+            [props.reward.badges.length, 'rozet'],
+          ].map(([value, label]) => (
+            <li className="finish-tile" key={label}>
+              <span className="finish-value" data-count={value}>
+                {value}
+              </span>
+              <span className="finish-label">{label}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
       <div className="hero">
         <Icon name={result.primary ? ROLE_ICON[result.primary] : 'sparkle'} className="icon icon-hero" />
       </div>

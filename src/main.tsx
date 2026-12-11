@@ -10,6 +10,14 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => void navigator.serviceWorker.register('./sw.js'));
 }
 
+/**
+ * Uyarlanan teslim: oyun efektleri ayrı dosyadır.
+ * Dosya yalnız hareket isteyen ve veri tasarrufu açık olmayan cihazda iner.
+ * Dosya inmezse form aynı biçimde çalışır.
+ */
+const saveData = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+if (!saveData && !matchMedia('(prefers-reduced-motion: reduce)').matches) void import('./fx/fx.ts').catch(() => undefined);
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <DetectForm />

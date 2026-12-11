@@ -36,6 +36,13 @@
   --shadow-raised: 0 1px 0 rgb(173 36 104 / 0.14), 0 0.5rem 1.25rem rgb(120 60 140 / 0.16);
   --radius-pill: 999px;
 
+  /* Oyun paleti: nane, lila, şeftali ve tereyağı sarısı. Efektler yalnız bu renkleri kullanır. */
+  --color-fx-1: #5fd3a8;
+  --color-fx-2: #a58bff;
+  --color-fx-3: #ff9e7a;
+  --color-fx-4: #ffc93c;
+  --color-fx-ink: #2b1830;
+
   --motion-duration: 200ms;
   --motion-ease: cubic-bezier(0.65, 0, 0.35, 1);
 }
@@ -56,6 +63,11 @@
     --color-accent-active: #ffcbe2;
     --color-on-accent: #3a0f25;
     --color-track: #47304f;
+    --color-fx-1: #7ee8c0;
+    --color-fx-2: #bba7ff;
+    --color-fx-3: #ffb595;
+    --color-fx-4: #ffe07a;
+    --color-fx-ink: #1c1323;
     --shadow-rest: 0 1px 0 rgb(0 0 0 / 0.3), 0 0.25rem 0.75rem rgb(0 0 0 / 0.25);
     --shadow-raised: 0 1px 0 rgb(0 0 0 / 0.35), 0 0.5rem 1.25rem rgb(0 0 0 / 0.35);
   }
@@ -450,6 +462,57 @@ h3 {
   inset-inline-start: 0.75rem;
   inline-size: 0.25rem;
   background: currentColor;
+}
+
+/* Bitiş kartı: kupa ve üç sayı kutusu. Önce 320 px için kurulur. */
+.finish {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+.finish-trophy {
+  display: grid;
+  place-items: center;
+  inline-size: 4.5rem;
+  block-size: 4.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-fx-4);
+  color: var(--color-fx-ink);
+  box-shadow: var(--shadow-raised);
+  font-size: 2.5rem;
+}
+.finish-title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.finish-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.finish-tile {
+  display: grid;
+  min-inline-size: 5.5rem;
+  padding: var(--space-2);
+  border-radius: var(--radius);
+  background: var(--color-soft);
+}
+.finish-tile:nth-child(1) .finish-value { color: var(--color-fx-ink); background: var(--color-fx-1); }
+.finish-tile:nth-child(2) .finish-value { color: var(--color-fx-ink); background: var(--color-fx-2); }
+.finish-tile:nth-child(3) .finish-value { color: var(--color-fx-ink); background: var(--color-fx-3); }
+.finish-value {
+  border-radius: var(--radius-pill);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.finish-label {
+  font-size: var(--text-sm);
 }
 
 @media (forced-colors: active) {

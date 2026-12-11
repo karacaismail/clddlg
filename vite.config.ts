@@ -12,7 +12,19 @@ function offline(): Plugin {
     name: 'offline-sw',
     apply: 'build',
     generateBundle(_options, bundle) {
-      const files = ['./', './index.html', ...Object.keys(bundle).filter((f) => f !== 'index.html').map((f) => `./${f}`)].sort();
+      // Oyun efektleri koşullu iner. Bu yüzden önceden kaydedilmez.
+      // Bir cihaz efekt dosyasını indirince hizmet işçisi dosyayı o an kaydeder.
+      // Önceden kaydedilen dosyalar: giriş dosyası ve onun doğrudan bağlı olduğu dosyalar.
+      const eager = new Set<string>();
+      const walk = (f: string) => {
+        const c = bundle[f];
+        if (!c || eager.has(f)) return;
+        eager.add(f);
+        if (c.type === 'chunk') c.imports.forEach(walk);
+      };
+      for (const [f, c] of Object.entries(bundle)) if (c.type === 'chunk' && c.isEntry) walk(f);
+      const lazy = new Set(Object.entries(bundle).filter(([f, c]) => c.type === 'chunk' && !eager.has(f)).map(([f]) => f));
+      const files = ['./', './index.html', ...Object.keys(bundle).filter((f) => f !== 'index.html' && !lazy.has(f)).map((f) => `./${f}`)].sort();
       const version = createHash('sha256').update(files.join('|')).digest('hex').slice(0, 12);
       const source = `const PREFIX = 'clddlg-';
 const CACHE = PREFIX + '${version}';
