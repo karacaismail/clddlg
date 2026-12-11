@@ -1,6 +1,7 @@
 {
   "name": "rol-formu",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": { "dev": "vite --port 5183 --strictPort", "build": "tsc --noEmit && vite build", "typecheck": "tsc --noEmit" },
   "dependencies": { "@fontsource/outfit": "^5.0.0", "react": "^19.0.0", "react-dom": "^19.0.0" },

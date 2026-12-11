@@ -39,4 +39,4 @@ Cümleler özgün taslaktır. Form gerçek kişilerle sınanmadı. Sonuç bir ta
 
 ## Lisans
 
-Bu depo için henüz lisans seçilmedi.
+Bu depo MIT lisansı ile yayımlanır. Lisans metni `LICENSE` dosyasındadır.
