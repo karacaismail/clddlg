@@ -317,6 +317,7 @@ h3 {
 
 .stars {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.125rem;
   color: var(--color-accent);
   font-size: 1.25rem;
