@@ -1,0 +1,322 @@
+/* Tokenlar. Bileşenler yalnız bu değerleri kullanır. */
+:root {
+  --font-body: 'Outfit', system-ui, sans-serif;
+  --text-sm: max(0.875rem, 14px);
+  --text-md: max(1rem, 16px);
+  --text-lg: max(1.375rem, 22px);
+  --text-xl: max(2rem, 32px);
+  --leading: 1.5;
+
+  --space-1: 0.5rem;
+  --space-2: 0.75rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+  --gutter: 1rem;
+  --measure: 34rem;
+  --hit-min: 3rem;
+  --radius: 0.75rem;
+
+  --color-page: #f6f1ee;
+  --color-ink: #231a20;
+  --color-ink-soft: #5b4c55;
+  --color-surface: #ebe2de;
+  --color-surface-hover: #e0d4cf;
+  --color-surface-active: #d3c4be;
+  --color-accent: #5c1f3f;
+  --color-accent-hover: #4a1832;
+  --color-accent-active: #3a1227;
+  --color-on-accent: #fff8f5;
+  --color-track: #ddd0ca;
+
+  --motion-duration: 200ms;
+  --motion-ease: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-page: #18121a;
+    --color-ink: #f3e9ee;
+    --color-ink-soft: #bfaeb8;
+    --color-surface: #261d29;
+    --color-surface-hover: #322636;
+    --color-surface-active: #3e3043;
+    --color-accent: #e9a9c4;
+    --color-accent-hover: #f2bdd3;
+    --color-accent-active: #f8d0e0;
+    --color-on-accent: #2a0f1d;
+    --color-track: #3a2d3e;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  line-height: var(--leading);
+}
+
+.form {
+  max-inline-size: var(--measure);
+  margin-inline: auto;
+  padding: var(--space-4) var(--gutter) var(--space-5);
+}
+
+.screen {
+  animation: screen-in var(--motion-duration) var(--motion-ease) both;
+}
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+.title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.3;
+  position: relative;
+}
+
+.title-role {
+  font-size: var(--text-xl);
+  color: var(--color-accent);
+}
+
+h2 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+p {
+  margin: 0 0 var(--space-2);
+}
+
+.meta,
+.hint {
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
+}
+
+.lead {
+  font-size: var(--text-lg);
+  line-height: 1.4;
+}
+
+.bar {
+  block-size: 0.25rem;
+  margin-block-end: var(--space-4);
+  background: var(--color-track);
+}
+
+.bar-fill {
+  block-size: 100%;
+  background: var(--color-accent);
+  transition: inline-size var(--motion-duration) var(--motion-ease);
+}
+
+.options {
+  display: grid;
+  gap: var(--space-1);
+  margin-block: var(--space-3) var(--space-4);
+}
+
+.options-pair {
+  grid-template-columns: 1fr 1fr;
+}
+
+.options-pair .opt {
+  text-align: center;
+  font-weight: 600;
+}
+
+.opt,
+.btn {
+  position: relative;
+  min-block-size: var(--hit-min);
+  border: 0;
+  border-radius: var(--radius);
+  font: inherit;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  cursor: pointer;
+  outline: none;
+  transition:
+    background-color var(--motion-duration) var(--motion-ease),
+    padding var(--motion-duration) var(--motion-ease);
+}
+
+.opt {
+  inline-size: 100%;
+  padding: var(--space-2) var(--space-3);
+  text-align: start;
+}
+
+.btn {
+  padding: var(--space-2) var(--space-4);
+}
+
+.opt:hover,
+.btn:hover {
+  background: var(--color-surface-hover);
+}
+
+.opt:active,
+.btn:active {
+  background: var(--color-surface-active);
+}
+
+.btn-primary {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background: var(--color-accent-hover);
+}
+
+.btn-primary:active {
+  background: var(--color-accent-active);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-4);
+}
+
+.block {
+  margin-block-start: var(--space-4);
+}
+
+.list {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+
+.list li + li {
+  margin-block-start: var(--space-1);
+}
+
+.scores {
+  margin: var(--space-2) 0 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.score {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.score dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+h3 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.cand {
+  margin-block-start: var(--space-4);
+}
+
+.cand .options {
+  margin-block: var(--space-1) 0;
+}
+
+.note,
+.ask {
+  font-weight: 600;
+}
+
+.ask {
+  margin-block: var(--space-3) 0;
+}
+
+.evidence {
+  margin-block-start: var(--space-2);
+}
+
+.opt[aria-pressed='true'] {
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  font-weight: 600;
+}
+
+.score {
+  flex-wrap: wrap;
+}
+
+.score dd {
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+/*
+ * Klavye odağı. Gösterge öğeyi çevrelemez.
+ * Gösterge metnin solunda duran düz bir çubuktur. Çubuk kenara değmez.
+ */
+.title {
+  outline: none;
+}
+
+:root[data-kbd='on'] .opt:focus-visible,
+:root[data-kbd='on'] .btn:focus-visible {
+  padding-inline-start: calc(var(--space-3) + 1rem);
+  background: var(--color-surface-active);
+  font-weight: 600;
+}
+
+:root[data-kbd='on'] .opt[aria-pressed='true']:focus-visible,
+:root[data-kbd='on'] .btn-primary:focus-visible {
+  background: var(--color-accent-active);
+}
+
+:root[data-kbd='on'] .opt:focus-visible::before,
+:root[data-kbd='on'] .btn:focus-visible::before {
+  content: '';
+  position: absolute;
+  inset-block: 0.75rem;
+  inset-inline-start: 0.75rem;
+  inline-size: 0.25rem;
+  background: currentColor;
+}
+
+@media (forced-colors: active) {
+  :root[data-kbd='on'] :focus-visible {
+    outline: 2px solid CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen {
+    animation: none;
+  }
+
+  .opt,
+  .btn,
+  .bar-fill {
+    transition: none;
+  }
+}

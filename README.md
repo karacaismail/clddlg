@@ -1,0 +1,42 @@
+# Rol formu
+
+Bu form yetişkinler içindir.
+
+Form, yakın ilişkide hangi rolü tercih ettiğinizi sorar. Sorular iş diliyle yazılmıştır. Form iş performansını ölçmez.
+
+Form cevapları hiçbir yere göndermez. Cevaplar yalnız açık sayfada durur.
+
+## Dosyalar
+
+- `detect.ts` karar motorunu ve cümleleri içerir.
+- `detect.check.ts` kabul testlerini ve simülasyonu içerir.
+- `src/DetectForm.tsx` form ekranını içerir.
+- `KAYNAKLAR.md` kaynak dökümünü içerir.
+
+## Çalıştırma
+
+Önce paketleri kurun:
+
+```bash
+npm install
+```
+
+Sonra geliştirme sunucusunu başlatın:
+
+```bash
+npm run dev
+```
+
+Testleri şu komut çalıştırır:
+
+```bash
+node detect.check.ts
+```
+
+## Sınırlar
+
+Cümleler özgün taslaktır. Form gerçek kişilerle sınanmadı. Sonuç bir tanı değildir.
+
+## Lisans
+
+Bu depo için henüz lisans seçilmedi.
