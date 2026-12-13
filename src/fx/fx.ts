@@ -111,7 +111,7 @@ function letters(e: HTMLElement): HTMLElement[] {
  */
 function deal(from: 'left' | 'below'): void {
   const left = from === 'left';
-  tween('.q-text > *', { x: [left ? -40 : 24, 0], opacity: [0, 1], delay: stagger(ms(0.4)), duration: ms(2) });
+  tween('.card-front .q-text > *', { x: [left ? -40 : 24, 0], opacity: [0, 1], delay: stagger(ms(0.4)), duration: ms(2) });
 }
 
 /** Düğmelerden yıldız satırına uçan yıldızlar ve yükselen puan yazısı. */

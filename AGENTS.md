@@ -27,3 +27,12 @@ Kullanıcı 12 Aralık 2026 Cumartesi günü cdxdlg formundaki oyun efektlerini 
 - Oyun paleti `--color-fx-1` ile `--color-fx-4` tokenlarıdır: nane, lila, şeftali ve tereyağı sarısı.
 - Kütüphaneler: anime.js 5.0.1 (MIT), canvas-confetti 1.9.4 (ISC), tsParticles 4.6.0 (MIT), ZzFX 1.4.0 (MIT).
 - Ses kapalı başlar. Kişi sağ alttaki "Ses kapalı" düğmesiyle sesi açar.
+
+## Küçük Uzay konsolu ve hazır arka kart
+
+Kullanıcı 13 Aralık 2026 Pazar günü bu iki özelliği clddlg için de istedi.
+
+- Soru ekranı ve sonuç ekranı "Küçük Uzay" oyun konsolunun içinde durur. Kod `src/Deck.tsx` dosyasındadır.
+- Konsoldaki ışık, ızgara ve çıkartmalar süstür. Bunlar düğme değildir.
+- Arka kart sıradaki soruyu bulanık gösterir. `step` saf bir işlevdir. Arka kart gerçek cevapları değiştirmez.
+- Evet ve Hayır sorusunda ön kart sürüklenebilir. Kart sürüklendikçe arka kart netleşir. Sağ "Evet", sol "Hayır" demektir.

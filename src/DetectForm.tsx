@@ -3,6 +3,7 @@ import { BUFFER_TEXT, ROLE_TEXT, VEC_TEXT, step, type BufferRole, type Candidate
 import { ICONS, type IconName } from './icons.ts';
 import { useFxEvents } from './fx/events.ts';
 import { ROW, rewards } from './rewards.ts';
+import { Deck, Toy } from './Deck.tsx';
 
 /** Süs ikonu. Ekran okuyucu ikonu okumaz. */
 function Icon(props: { name: IconName; className?: string }) {
@@ -129,7 +130,7 @@ export function DetectForm() {
 
   return (
     <main className="form">
-      <div className="screen" key={screenKey}>
+      <div className="screen" key={state.started ? (current.type === 'question' ? 'play' : 'result') : 'start'}>
         {!state.started ? (
           <>
             <div className="hero">
@@ -162,7 +163,7 @@ export function DetectForm() {
             </div>
           </>
         ) : current.type === 'question' ? (
-          <>
+          <Toy>
             <p className="meta" aria-live="polite">
               {current.answeredCount + 1}. soru. En çok {current.remainingMax} soru kaldı.
             </p>
@@ -197,35 +198,17 @@ export function DetectForm() {
                 </p>
               )}
             </div>
-            <div className="q-text">
-              <h1 className="title" id="q-title" ref={titleRef} tabIndex={-1}>
-                {current.question.text}
-              </h1>
-              <p className="hint">{current.question.hint}</p>
-            </div>
-            <div className={current.question.kind === 'scale' ? 'options options-pair' : 'options'} role="group" aria-labelledby="q-title">
-              {(current.question.kind === 'choice' && !current.question.id.startsWith('gate:') && (state.seed + current.question.id.length) % 2 === 1
-                ? [...current.question.options].reverse()
-                : current.question.options
-              ).map((o) => (
-                <button
-                  type="button"
-                  className="opt"
-                  key={o.value}
-                  onClick={() => answer(current.question.id, o.value)}
-                >
-                  {o.label}
-                </button>
-              ))}
-            </div>
+            <Deck q={current.question} answers={state.answers} seed={state.seed} full={state.full} titleRef={titleRef} onAnswer={(v) => answer(current.question.id, v)} />
             <div className="actions">
               <button type="button" className="btn" onClick={back}>
                 Önceki soruya dön
               </button>
             </div>
-          </>
+          </Toy>
         ) : (
-          <ResultView result={current.result} reward={reward} titleRef={titleRef} onBack={back} onRestart={() => setState(EMPTY)} />
+          <Toy>
+            <ResultView result={current.result} reward={reward} titleRef={titleRef} onBack={back} onRestart={() => setState(EMPTY)} />
+          </Toy>
         )}
       </div>
     </main>
